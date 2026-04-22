@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SPRUT — ИИ-ассистент для 1С</title>
+<meta name="description" content="Задайте вопрос своей 1С на русском языке. Получите данные, отчёт или документ за секунды.">
+<meta property="og:title" content="SPRUT — ИИ-ассистент для 1С">
+<meta property="og:description" content="Задайте вопрос своей 1С на русском языке. Получите данные, отчёт или документ за секунды. Без программистов.">
+<meta property="og:type" content="website">
+<style>
+:root {
+  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-mono: 'Courier New', Courier, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+:root {
+  --cream: #FDF6EC;
+  --orange: #E8720C;
+  --orange-light: #F5A050;
+  --orange-faint: rgba(232,114,12,0.08);
+  --ink: #2B0D16;
+  --ink-soft: #6B2D3A;
+  --ink-faint: rgba(43,13,22,0.35);
+  --cell: 52px;
+  --grid-line: rgba(232,114,12,0.22);
+  --fs-xs: 12px;
+  --fs-sm: 14px;
+  --fs-md: 16px;
+  --fs-lg: 20px;
+  --fs-stat: 28px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-sans); background-color: var(--cream); color: var(--ink); font-size: var(--fs-md); line-height: 1.6; overflow-x: hidden; }
+
+
+
+/* NAV */
+nav { position: sticky; top: 0; z-index: 100; background: var(--cream); border-bottom: 1px solid var(--orange); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 40px; height: var(--cell); }
+.nav-logo { font-family: var(--font-mono); font-weight: 500; font-size: var(--fs-lg); letter-spacing: 0.15em; color: var(--orange); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+.nav-links { display: flex; gap: 32px; list-style: none; }
+.nav-links a { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); text-decoration: none; transition: color 0.15s; }
+.nav-links a:hover { color: var(--orange); }
+.nav-cta { display: flex; justify-content: flex-end; }
+
+/* BUTTONS */
+.btn-primary { font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; background: var(--orange); color: var(--cream); border: none; padding: 10px 20px; cursor: pointer; text-decoration: none; display: inline-block; transition: background 0.15s; }
+.btn-primary:hover { background: var(--ink); }
+.btn-secondary { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase; background: transparent; color: var(--orange); border: 1px solid var(--orange); padding: 10px 20px; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.15s; }
+.btn-secondary:hover { background: var(--orange); color: var(--cream); }
+
+/* HERO */
+.hero { position: relative; z-index: 1; min-height: calc(var(--cell) * 12); display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--orange); }
+.hero-left { padding: calc(var(--cell) * 1.5) 56px calc(var(--cell) * 1.5) 40px; border-right: 1px solid var(--orange); display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+.hero-eyebrow { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.25em; text-transform: uppercase; color: var(--orange); display: flex; align-items: center; gap: 10px; }
+.hero-eyebrow::before { content: ''; display: block; width: 24px; height: 1px; background: var(--orange); }
+.hero h1 { font-family: var(--font-serif); font-size: clamp(36px, 4.5vw, 56px); font-weight: 900; line-height: 1.05; letter-spacing: -0.02em; color: var(--ink); }
+.hero h1 em { font-style: italic; color: var(--orange); }
+.hero-sub { font-size: var(--fs-md); color: var(--ink-soft); line-height: 1.7; max-width: 460px; }
+.hero-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.hero-proof { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-faint); letter-spacing: 0.08em; }
+.hero-right { padding: var(--cell) 40px; display: flex; align-items: center; justify-content: center; }
+
+/* CHAT MOCK */
+.chat-window { width: 100%; max-width: 420px; border: 1px solid var(--orange); background: var(--cream); overflow: hidden; }
+.chat-bar { background: var(--orange); padding: 10px 16px; display: flex; align-items: center; gap: 10px; }
+.chat-bar-title { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.15em; color: var(--cream); text-transform: uppercase; }
+.chat-dots { display: flex; gap: 5px; margin-left: auto; }
+.chat-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.4); }
+/* Chat demo */
+.chat-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; min-height: 320px; max-height: 320px; overflow-y: auto; }
+.chat-suggestions { padding: 12px 16px; border-top: 1px solid var(--orange); display: flex; flex-wrap: wrap; gap: 6px; background: var(--cream); }
+.chat-sugg { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; background: transparent; border: 1px solid var(--orange); color: var(--orange); padding: 5px 10px; cursor: pointer; transition: all 0.15s; }
+.chat-sugg:hover { background: var(--orange); color: var(--cream); }
+.chat-sugg:disabled { opacity: 0.4; cursor: default; }
+.chat-typing { display: flex; gap: 4px; align-items: center; padding: 10px 14px; border: 1px solid rgba(232,114,12,0.3); width: fit-content; }
+.chat-typing span { width: 5px; height: 5px; border-radius: 50%; background: var(--orange); display: inline-block; animation: blink 1.2s infinite; }
+.chat-typing span:nth-child(2) { animation-delay: 0.2s; }
+.chat-typing span:nth-child(3) { animation-delay: 0.4s; }
+.msg-confirm { background: rgba(232,114,12,0.08); border: 1px solid var(--orange); padding: 10px 14px; font-size: var(--fs-sm); color: var(--ink); }
+.msg-confirm-btns { display: flex; gap: 8px; margin-top: 8px; }
+.msg-confirm-yes { font-family: var(--font-mono); font-size: 10px; background: var(--orange); color: var(--cream); border: none; padding: 5px 12px; cursor: pointer; }
+.msg-confirm-no { font-family: var(--font-mono); font-size: 10px; background: transparent; color: var(--orange); border: 1px solid var(--orange); padding: 5px 12px; cursor: pointer; }
+.msg { display: flex; flex-direction: column; }
+.msg-user { align-items: flex-end; }
+.msg-user .bubble { background: var(--orange); color: var(--cream); font-size: var(--fs-sm); padding: 9px 14px; max-width: 80%; line-height: 1.5; }
+.msg-ai .bubble { background: var(--cream); border: 1px solid var(--orange); font-size: var(--fs-sm); padding: 12px 14px; max-width: 90%; line-height: 1.5; color: var(--ink); }
+.msg-label { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--orange); margin-bottom: 5px; }
+.data-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: var(--fs-sm); }
+.data-table th { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); border-bottom: 1px solid var(--orange); padding: 4px 6px; text-align: left; }
+.data-table td { padding: 5px 6px; border-bottom: 1px solid rgba(232,114,12,0.12); color: var(--ink); }
+@keyframes blink { 0%, 80%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
+
+/* STATS */
+.stats-bar { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--orange); background: var(--orange); }
+.stat-item { padding: 28px 40px; border-right: 1px solid rgba(255,255,255,0.25); }
+.stat-item:last-child { border-right: none; }
+.stat-num { font-family: var(--font-serif); font-size: var(--fs-stat); font-weight: 900; color: var(--cream); line-height: 1; margin-bottom: 4px; }
+.stat-label { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.12em; text-transform: uppercase; color: rgba(253,246,236,0.7); }
+
+/* SECTIONS */
+.section { position: relative; z-index: 1; padding: calc(var(--cell) * 1.5) 40px; border-bottom: 1px solid var(--orange); }
+.section-header { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: baseline; margin-bottom: var(--cell); }
+.section-num { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.2em; color: var(--orange); text-transform: uppercase; }
+.section-title { font-family: var(--font-serif); font-size: clamp(26px, 3vw, 38px); font-weight: 700; line-height: 1.1; color: var(--ink); }
+.section-title em { font-style: italic; color: var(--orange); }
+
+/* STEPS */
+.steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); }
+.step { padding: 32px 32px 32px 0; border-right: 1px solid var(--orange); }
+.step:last-child { border-right: none; padding-right: 0; padding-left: 32px; }
+.step:nth-child(2) { padding-left: 32px; }
+.step-num { font-family: var(--font-serif); font-size: 72px; font-weight: 900; color: rgba(232,114,12,0.12); line-height: 1; margin-bottom: 12px; }
+.step-title { font-family: var(--font-mono); font-size: var(--fs-sm); letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange); margin-bottom: 10px; }
+.step-desc { font-size: var(--fs-md); color: var(--ink-soft); line-height: 1.65; }
+.configs { margin-top: var(--cell); padding-top: 20px; border-top: 1px solid var(--orange); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.config-label { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-faint); margin-right: 8px; }
+.config-pill { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.1em; border: 1px solid var(--orange); color: var(--orange); padding: 4px 12px; }
+
+/* PERSONAS */
+.personas { display: grid; grid-template-columns: repeat(4, 1fr); }
+.persona { padding: 36px 28px; border-right: 1px solid var(--orange); transition: background 0.2s; }
+.persona:last-child { border-right: none; }
+.persona:hover { background: var(--orange-faint); }
+.persona-role { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.2em; text-transform: uppercase; color: var(--orange); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.persona-role::before { content: ''; display: block; width: 4px; height: 4px; background: var(--orange); }
+.persona-quote { font-family: var(--font-serif); font-size: var(--fs-lg); font-weight: 400; font-style: italic; line-height: 1.45; color: var(--ink); margin-bottom: 14px; }
+.persona-detail { font-size: var(--fs-sm); color: var(--ink-soft); line-height: 1.6; }
+
+/* TECH */
+.tech-section { position: relative; z-index: 1; background: var(--ink); border-bottom: 1px solid var(--orange); overflow: hidden; }
+.tech-grid-overlay { position: absolute; inset: 0; background-image: linear-gradient(rgba(232,114,12,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(232,114,12,0.1) 1px, transparent 1px); background-size: var(--cell) var(--cell); pointer-events: none; }
+.tech-inner { position: relative; z-index: 1; padding: calc(var(--cell) * 1.5) 40px; }
+.tech-section .section-title { color: var(--cream); }
+.tech-section .section-num { color: var(--orange-light); }
+.tech-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--orange); border: 1px solid var(--orange); margin-top: 48px; }
+.tech-card { background: var(--ink); padding: 32px; transition: background 0.2s; }
+.tech-card:hover { background: #2A1800; }
+.tech-card-icon { width: 36px; height: 36px; border: 1px solid var(--orange); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; color: var(--orange); }
+.tech-card-icon svg { width: 18px; height: 18px; }
+.tech-card-title { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange); margin-bottom: 10px; }
+.tech-card-desc { font-size: var(--fs-md); color: rgba(253,246,236,0.65); line-height: 1.65; }
+.tech-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 32px; padding: 14px 20px; background: transparent; border: 1px solid rgba(232,114,12,0.4); color: var(--orange-light); font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
+.tech-toggle:hover { background: rgba(232,114,12,0.08); border-color: var(--orange); color: var(--orange); }
+.tech-toggle-arrow { font-size: 16px; transition: transform 0.25s; }
+.tech-toggle.open .tech-toggle-arrow { transform: rotate(180deg); }
+.arch-step { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--orange-light); padding: 8px 16px; border: 1px solid rgba(232,114,12,0.3); }
+.arch-arrow { font-size: var(--fs-md); color: var(--orange); padding: 0 4px; }
+
+/* PRICING */
+.pricing-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--orange); background: var(--orange); margin-top: 48px; }
+.price-card { background: var(--cream); padding: 32px 24px; transition: background 0.2s; }
+.price-card:hover { background: #FEF0DC; }
+.price-card.featured { background: var(--ink); }
+.price-card.featured:hover { background: #2A1800; }
+.price-badge { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.2em; text-transform: uppercase; background: var(--orange); color: var(--cream); padding: 3px 8px; display: inline-block; margin-bottom: 16px; }
+.price-name { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 12px; }
+.price-card.featured .price-name { color: rgba(253,246,236,0.6); }
+.price-amount { font-family: var(--font-serif); font-size: var(--fs-stat); font-weight: 900; color: var(--ink); line-height: 1; margin-bottom: 4px; }
+.price-card.featured .price-amount { color: var(--orange); }
+.price-period { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.1em; color: var(--ink-faint); margin-bottom: 20px; }
+.price-card.featured .price-period { color: rgba(253,246,236,0.4); }
+.price-limit { font-size: var(--fs-sm); color: var(--ink-soft); margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--orange); }
+.price-card.featured .price-limit { color: rgba(253,246,236,0.7); border-color: rgba(232,114,12,0.3); }
+.price-features { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; font-size: var(--fs-sm); color: var(--ink-soft); }
+.price-card.featured .price-features { color: rgba(253,246,236,0.65); }
+.price-features li::before { content: '— '; font-family: var(--font-mono); color: var(--orange); }
+.pricing-disclaimer { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-faint); line-height: 1.7; margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(232,114,12,0.2); letter-spacing: 0.04em; }
+.pricing-disclaimer a { color: var(--orange); }
+
+/* FAQ */
+.faq-list { margin-top: 48px; border-top: 1px solid var(--orange); }
+.faq-item { border-bottom: 1px solid var(--orange); overflow: hidden; }
+.faq-q { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; cursor: pointer; gap: 24px; }
+.faq-q-text { font-family: var(--font-serif); font-size: var(--fs-lg); font-weight: 400; color: var(--ink); }
+.faq-toggle { font-family: var(--font-mono); font-size: var(--fs-lg); color: var(--orange); flex-shrink: 0; transition: transform 0.25s; line-height: 1; }
+.faq-item.open .faq-toggle { transform: rotate(45deg); }
+.faq-a { max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s ease; }
+.faq-item.open .faq-a { max-height: 200px; padding-bottom: 22px; }
+.faq-a p { font-size: var(--fs-md); color: var(--ink-soft); line-height: 1.7; padding-right: 48px; }
+
+/* FORM */
+.form-section { position: relative; z-index: 1; background: var(--ink); border-bottom: 1px solid var(--orange); overflow: hidden; }
+.form-inner { position: relative; z-index: 1; padding: calc(var(--cell) * 1.5) 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+.form-left .section-title { color: var(--cream); }
+.form-left .section-num { color: var(--orange-light); }
+.form-desc { font-size: var(--fs-md); color: rgba(253,246,236,0.6); line-height: 1.7; margin-top: 20px; }
+.form-guarantee { margin-top: 32px; display: flex; flex-direction: column; gap: 10px; }
+.form-guarantee-item { display: flex; align-items: center; gap: 12px; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase; color: rgba(253,246,236,0.5); }
+.form-guarantee-item::before { content: ''; display: block; width: 16px; height: 1px; background: var(--orange); flex-shrink: 0; }
+.contact-form { display: flex; flex-direction: column; gap: 0; border: 1px solid rgba(232,114,12,0.3); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-bottom: 1px solid rgba(232,114,12,0.2); }
+.form-row.full { grid-template-columns: 1fr; }
+.form-row:last-child { border-bottom: none; }
+.form-field { display: flex; flex-direction: column; border-right: 1px solid rgba(232,114,12,0.2); }
+.form-field:last-child { border-right: none; }
+.form-label { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.2em; text-transform: uppercase; color: var(--orange); padding: 10px 16px 0; }
+.form-input { background: transparent; border: none; outline: none; padding: 8px 16px 12px; font-family: var(--font-sans); font-size: var(--fs-md); color: var(--cream); width: 100%; }
+.form-input::placeholder { color: rgba(253,246,236,0.25); }
+
+/* Consent checkbox */
+.form-consent-row { padding: 14px 16px; border-top: 1px solid rgba(232,114,12,0.2); }
+.form-consent { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.form-consent input[type="checkbox"] { width: 14px; height: 14px; accent-color: var(--orange); flex-shrink: 0; margin-top: 3px; cursor: pointer; }
+.form-consent span { font-size: var(--fs-xs); color: rgba(253,246,236,0.4); line-height: 1.65; }
+.form-consent a { color: var(--orange); text-decoration: underline; }
+
+.form-submit { background: var(--orange); color: var(--cream); border: none; padding: 18px 28px; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer; width: 100%; transition: background 0.15s; display: flex; align-items: center; justify-content: space-between; }
+.form-submit:hover { background: #c45e00; }
+.form-submit-arrow { font-size: var(--fs-lg); }
+.form-thanks { display: none; padding: 40px 32px; text-align: center; border: 1px solid rgba(232,114,12,0.3); }
+.form-thanks-icon { font-size: var(--fs-lg); color: var(--orange); margin-bottom: 16px; }
+.form-thanks-title { font-family: var(--font-serif); font-size: var(--fs-lg); color: var(--cream); margin-bottom: 8px; }
+.form-thanks-sub { font-size: var(--fs-md); color: rgba(253,246,236,0.5); }
+
+/* FOOTER */
+footer { position: relative; z-index: 1; background: var(--cream); border-top: 1px solid var(--orange); padding: 20px 40px; }
+.footer-top { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 40px; padding-bottom: 16px; border-bottom: 1px solid rgba(232,114,12,0.2); margin-bottom: 14px; }
+.footer-logo { font-family: var(--font-mono); font-weight: 500; font-size: var(--fs-md); letter-spacing: 0.15em; color: var(--orange); }
+.footer-links { display: flex; gap: 24px; list-style: none; }
+.footer-links a { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); text-decoration: none; transition: color 0.15s; }
+.footer-links a:hover { color: var(--orange); }
+.footer-copy { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.1em; color: var(--ink-faint); }
+.footer-legal { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-faint); line-height: 1.9; letter-spacing: 0.05em; }
+.footer-legal a { color: var(--ink-faint); text-decoration: none; }
+.footer-legal a:hover { color: var(--orange); }
+
+/* COOKIE BANNER */
+.cookie-banner { position: fixed; bottom: 0; left: 0; right: 0; z-index: 9999; background: var(--ink); border-top: 2px solid var(--orange); padding: 14px 40px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; transform: translateY(100%); transition: transform 0.35s ease; }
+.cookie-banner.visible { transform: translateY(0); }
+.cookie-icon { width: 32px; height: 32px; border: 1px solid rgba(232,114,12,0.4); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--orange); }
+.cookie-icon svg { width: 16px; height: 16px; }
+.cookie-text { flex: 1; min-width: 220px; }
+.cookie-title { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.18em; text-transform: uppercase; color: var(--orange); margin-bottom: 4px; }
+.cookie-desc { font-size: var(--fs-sm); color: rgba(253,246,236,0.5); line-height: 1.55; }
+.cookie-desc a { color: var(--orange); text-decoration: underline; }
+.cookie-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.cookie-btn-accept { font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; background: var(--orange); color: var(--cream); border: none; padding: 9px 18px; cursor: pointer; transition: background 0.15s; }
+.cookie-btn-accept:hover { background: #c45e00; }
+.cookie-btn-decline { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase; background: transparent; color: rgba(253,246,236,0.35); border: 1px solid rgba(232,114,12,0.25); padding: 9px 18px; cursor: pointer; transition: all 0.15s; }
+.cookie-btn-decline:hover { color: rgba(253,246,236,0.7); border-color: rgba(232,114,12,0.5); }
+
+/* SCROLL ANIMATIONS */
+.reveal { opacity: 1; transform: none; }
+
+
+
+
+
+/* CASES */
+.cases-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--orange); border: 1px solid var(--orange); }
+
+.case-card { background: var(--cream); padding: 32px 28px; display: flex; flex-direction: column; gap: 20px; transition: background 0.2s; }
+.case-card:hover { background: #FEF0DC; }
+
+.case-header { display: flex; flex-direction: column; gap: 4px; }
+.case-company { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink); font-weight: 500; }
+.case-industry { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.1em; color: var(--ink-faint); }
+
+.case-quote { font-family: var(--font-serif); font-size: var(--fs-lg); font-style: italic; font-weight: 400; line-height: 1.45; color: var(--ink); border-left: 2px solid var(--orange); padding-left: 16px; margin: 0; }
+
+.case-author { display: flex; flex-direction: column; gap: 2px; }
+.case-author-name { font-size: var(--fs-sm); font-weight: 500; color: var(--ink); }
+.case-author-role { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--ink-faint); letter-spacing: 0.08em; }
+
+.case-results { display: flex; gap: 0; border-top: 1px solid rgba(232,114,12,0.25); padding-top: 20px; margin-top: auto; }
+.case-result { flex: 1; padding-right: 16px; border-right: 1px solid rgba(232,114,12,0.2); margin-right: 16px; }
+.case-result:last-child { border-right: none; padding-right: 0; margin-right: 0; }
+.case-result-num { font-family: var(--font-serif); font-size: var(--fs-stat); font-weight: 900; color: var(--orange); line-height: 1; margin-bottom: 2px; }
+.case-result-label { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.1em; color: var(--ink-faint); text-transform: uppercase; }
+
+/* Placeholder card */
+.case-placeholder { background: var(--cream); border: none; }
+.case-placeholder:hover { background: var(--cream); }
+.case-placeholder-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 280px; border: 1px dashed rgba(232,114,12,0.35); color: var(--ink-faint); text-align: center; padding: 32px; }
+.case-placeholder-icon { color: rgba(232,114,12,0.3); }
+.case-placeholder-text { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase; color: rgba(232,114,12,0.4); }
+.case-placeholder-sub { font-size: var(--fs-xs); color: rgba(43,13,22,0.2); line-height: 1.5; }
+
+/* ABOUT */
+.about-grid { display: grid; grid-template-columns: 1fr 380px; gap: 60px; align-items: start; }
+.about-lead { font-family: var(--font-serif); font-size: var(--fs-lg); line-height: 1.6; color: var(--ink); margin-bottom: 24px; }
+.about-body { font-size: var(--fs-md); color: var(--ink-soft); line-height: 1.8; margin-bottom: 16px; }
+.about-body:last-child { margin-bottom: 0; }
+.about-aside { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--orange); }
+.about-fact { padding: 14px 18px; border-bottom: 1px solid rgba(232,114,12,0.2); }
+.about-fact:last-child { border-bottom: none; }
+.about-fact-label { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange); margin-bottom: 4px; }
+.about-fact-value { font-size: var(--fs-sm); color: var(--ink); line-height: 1.5; }
+
+/* CONTACTS */
+.contacts-section { background: var(--cream); }
+.contacts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--orange); border: 1px solid var(--orange); margin-bottom: 0; }
+.contact-channel { background: var(--cream); padding: 32px 28px; display: flex; flex-direction: column; gap: 16px; transition: background 0.2s; min-height: 260px; }
+.contact-channel:hover { background: #FEF0DC; }
+.contact-channel-icon { width: 40px; height: 40px; border: 1px solid var(--orange); display: flex; align-items: center; justify-content: center; color: var(--orange); flex-shrink: 0; }
+.contact-channel-title { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink); font-weight: 500; }
+.contact-channel-desc { font-size: var(--fs-sm); color: var(--ink-soft); line-height: 1.65; flex: 1; }
+.contacts-meta { display: flex; gap: 0; border-top: 1px solid var(--orange); margin-top: 0; }
+.contacts-meta-item { flex: 1; padding: 20px 28px; border-right: 1px solid var(--orange); display: flex; flex-direction: column; gap: 4px; }
+.contacts-meta-item:last-child { border-right: none; }
+.contacts-meta-label { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-faint); }
+.contacts-meta-value { font-size: var(--fs-sm); color: var(--ink); text-decoration: none; transition: color 0.15s; }
+.contacts-meta-value:hover { color: var(--orange); }
+
+/* Active nav */
+.nav-links a.active { color: var(--orange); }
+
+.chat-suggestions { padding: 12px 16px; border-top: 1px solid var(--orange); display: flex; gap: 8px; flex-wrap: wrap; background: var(--cream); }
+.chat-sugg { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; color: var(--orange); background: transparent; border: 1px solid var(--orange); padding: 6px 12px; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+.chat-sugg:hover { background: var(--orange); color: var(--cream); }
+.chat-sugg:disabled { opacity: 0.4; cursor: default; }
+.typing-indicator { display: flex; gap: 4px; align-items: center; padding: 10px 14px; border: 1px solid var(--orange); width: fit-content; background: var(--cream); }
+.typing-indicator span { width: 5px; height: 5px; border-radius: 50%; background: var(--orange); display: inline-block; animation: blink 1.2s infinite; }
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-left { border-right: none; border-bottom: 1px solid var(--orange); }
+  .personas { grid-template-columns: repeat(2, 1fr); }
+  .pricing-grid { grid-template-columns: repeat(2, 1fr); }
+  .form-inner { grid-template-columns: 1fr; gap: 40px; }
+  .footer-top { grid-template-columns: 1fr; gap: 16px; }
+}
+@media (max-width: 768px) {
+  :root { --cell: 40px; }
+  nav { grid-template-columns: 1fr auto; padding: 0 20px; }
+  .nav-links { display: none; }
+  .hero-left, .hero-right, .section, .tech-inner, .form-inner { padding-left: 20px; padding-right: 20px; }
+  .stats-bar, .steps-grid, .personas, .pricing-grid { grid-template-columns: 1fr; }
+  .stat-item, .step, .persona { border-right: none; border-bottom: 1px solid rgba(232,114,12,0.3); }
+  footer { padding: 20px; }
+  .form-row { grid-template-columns: 1fr; }
+  .about-grid { grid-template-columns: 1fr; gap: 32px; }
+  .cases-grid { grid-template-columns: 1fr; }
+  .contacts-grid { grid-template-columns: 1fr; }
+  .contacts-meta { flex-direction: column; }
+  .contacts-meta-item { border-right: none; border-bottom: 1px solid var(--orange); }
+  .contacts-meta-item:last-child { border-bottom: none; }
+  .cookie-banner { padding: 14px 20px; }
+}
+</style>
+</head>
+<body>
+
+
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    SPRUT
+    <svg width="26" height="26" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" style="display:block;flex-shrink:0">
+      <ellipse cx="32" cy="25" rx="14" ry="12" fill="#E8720C"/>
+      <circle cx="26.5" cy="23" r="2.5" fill="#FDF6EC"/>
+      <circle cx="37.5" cy="23" r="2.5" fill="#FDF6EC"/>
+      <path d="M20 35 Q12 46 11 54 Q16 50 19 54 Q21 48 22 42 Z" fill="#E8720C"/>
+      <path d="M27 37 Q24 47 23 55 Q27 52 30 55 Q30 48 29 40 Z" fill="#E8720C"/>
+      <path d="M32 38 Q32 47 32 55 Q36 53 37 55 Q37 48 36 40 Z" fill="#E8720C"/>
+      <path d="M37 37 Q40 47 41 55 Q45 52 46 55 Q46 48 44 41 Z" fill="#E8720C"/>
+      <path d="M44 35 Q52 46 53 54 Q48 50 45 54 Q43 48 42 42 Z" fill="#E8720C"/>
+    </svg>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#how">Принцип работы</a></li>
+    <li><a href="#tech">Технология</a></li>
+    <li><a href="#pricing">Тарифы</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#contacts">Контакты</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="#demo" class="btn-primary">Получить видео-демо</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">Замените ручной ввод — живой диалог с базой</div>
+    <h1>1С отвечает<br>на вопросы.</h1>
+    <p class="hero-sub">Спросите на русском — SPRUT найдёт данные, создаст документ или сформирует отчёт. Без программистов, ожидания и лишних интерфейсов.</p>
+    <div class="hero-actions">
+      <a href="#demo" class="btn-primary">Попробовать</a>
+      <a href="#how" class="btn-secondary">Как это работает</a>
+    </div>
+
+  </div>
+  <div class="hero-right">
+    <div class="chat-window">
+      <div class="chat-bar">
+        <div class="chat-dots">
+          <div class="chat-dot"></div><div class="chat-dot"></div><div class="chat-dot"></div>
+        </div>
+        <span class="chat-bar-title">SPRUT — Online · 1C Connected</span>
+      </div>
+      <div class="chat-body" id="chatBody">
+        <div class="msg msg-ai">
+          <div class="msg-label">SPRUT</div>
+          <div class="bubble">Готов к работе. Выберите запрос или напишите свой.</div>
+        </div>
+      </div>
+      <div class="chat-suggestions" id="chatSuggestions">
+        <button class="chat-sugg" onclick="sendDemo(0)">Продажи за вчера</button>
+        <button class="chat-sugg" onclick="sendDemo(1)">Остатки по складу</button>
+        <button class="chat-sugg" onclick="sendDemo(2)">Создай счёт</button>
+        <button class="chat-sugg" onclick="sendDemo(3)">Дебиторка клиента</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- ABOUT -->
+<section class="section" id="about" style="background:#FDF6EC">
+  <div class="section-header">
+    <span class="section-num">01 — О продукте</span>
+    <h2 class="section-title">SPRUT —<br><em>что это такое</em></h2>
+  </div>
+  <div class="about-grid">
+    <div class="about-main">
+      <p class="about-lead">SPRUT — десктопное приложение для работы с базами 1С на естественном языке. Вместо того чтобы открывать отчёты, настраивать фильтры и ждать специалиста — вы просто пишете вопрос в чат и получаете ответ.</p>
+      <p class="about-body">В основе продукта — ReAct-агент: система искусственного интеллекта, которая понимает запрос, самостоятельно изучает структуру вашей базы 1С, формирует запрос к данным и возвращает результат. Агент умеет не только читать данные, но и создавать документы — счета, заказы, акты — с обязательным превью перед записью.</p>
+      <p class="about-body">SPRUT работает с любой конфигурацией: Бухгалтерия, Управление торговлей, ERP, УНФ и нестандартные конфигурации. Не требует изменений в базе и запускается за один рабочий день.</p>
+      <p class="about-body">Данные не покидают вашу инфраструктуру. Приложение работает под правами вашего аккаунта 1С и поддерживает российские языковые модели GigaChat и YandexGPT.</p>
+    </div>
+    <div class="about-aside">
+      <div class="about-fact">
+        <div class="about-fact-label">Тип продукта</div>
+        <div class="about-fact-value">Десктопное приложение</div>
+      </div>
+      <div class="about-fact">
+        <div class="about-fact-label">Технология</div>
+        <div class="about-fact-value">ReAct-агент · NL2SQL · 9 инструментов</div>
+      </div>
+      <div class="about-fact">
+        <div class="about-fact-label">Языковые модели</div>
+        <div class="about-fact-value">GigaChat · YandexGPT · on-premise LLM</div>
+      </div>
+      <div class="about-fact">
+        <div class="about-fact-label">Конфигурации 1С</div>
+        <div class="about-fact-value">Бухгалтерия · УТ · ERP · УНФ · любые</div>
+      </div>
+      <div class="about-fact">
+        <div class="about-fact-label">Запуск</div>
+        <div class="about-fact-value">Один рабочий день · без изменений в базе</div>
+      </div>
+      <div class="about-fact">
+        <div class="about-fact-label">Данные</div>
+        <div class="about-fact-value">Остаются в вашей инфраструктуре</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <div class="section-header">
+    <span class="section-num">02 — Принцип работы</span>
+    <h2 class="section-title">Никаких сложных<br>интерфейсов — просто <em>чат</em></h2>
+  </div>
+  <div class="steps-grid">
+    <div class="step reveal">
+      <div class="step-num">01</div>
+      <div class="step-title">Пишете задачу в чате</div>
+      <p class="step-desc">Например: «Покажи остатки по складу №407», «Создай счёт», «Отчёт по дебиторке за 2 квартал» — свободный формат и формулировка.</p>
+    </div>
+    <div class="step reveal reveal-delay-1">
+      <div class="step-num">02</div>
+      <div class="step-title">SPRUT анализирует базу 1С</div>
+      <p class="step-desc">ИИ-агент сам изучает структуру вашей конфигурации, находит нужные данные и выполняет задачу — без ручной настройки и интеграций.</p>
+    </div>
+    <div class="step reveal reveal-delay-2">
+      <div class="step-num">03</div>
+      <div class="step-title">Результат и действие</div>
+      <p class="step-desc">Данные возвращаются в чат. Перед любой записью — превью того, что будет создано. Вы подтверждаете, SPRUT выполняет.</p>
+    </div>
+  </div>
+
+</section>
+
+<!-- FOR WHOM -->
+<section class="section" id="for-whom" style="padding-top:0;padding-bottom:0;">
+  <div style="padding: calc(var(--cell) * 1.5) 0 var(--cell);">
+    <div class="section-header">
+      <span class="section-num">03 — Для кого</span>
+      <h2 class="section-title">Польза для<br>каждой <em>роли</em></h2>
+    </div>
+  </div>
+  <div class="personas">
+    <div class="persona reveal">
+      <div class="persona-role">Руководитель</div>
+      <p class="persona-quote">«Узнать выручку за месяц, перед совещанием»</p>
+      <p class="persona-detail">Сводные показатели, выручка, динамика — без звонков бухгалтеру и ожидания пока кто-то сделает выгрузку.</p>
+    </div>
+    <div class="persona reveal reveal-delay-1">
+      <div class="persona-role">Отдел продаж</div>
+      <p class="persona-quote">«Проверить остатки и создать заказ, пока клиент на линии»</p>
+      <p class="persona-detail">Остатки, цены, история клиента — за секунды. Счёт создаётся прямо в чате.</p>
+    </div>
+    <div class="persona reveal reveal-delay-2">
+      <div class="persona-role">Бухгалтерия</div>
+      <p class="persona-quote">«Найти документ за 30 секунд вместо 5 минут»</p>
+      <p class="persona-detail">Поиск по номеру, контрагенту или дате — без открытия отчётов и фильтров вручную.</p>
+    </div>
+    <div class="persona reveal reveal-delay-3">
+      <div class="persona-role">Склад</div>
+      <p class="persona-quote">«Видеть, какие товары заканчиваются, без трёх отчётов»</p>
+      <p class="persona-detail">Остатки, оборачиваемость, просроченные поставки — одним вопросом в любой момент.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CASES -->
+<section class="section" id="cases">
+  <div class="section-header">
+    <span class="section-num">04 — Кейсы</span>
+    <h2 class="section-title">Как бизнес работает<br>со <em>SPRUT</em></h2>
+  </div>
+  <div class="cases-grid">
+
+    <!-- КАРТОЧКА-ЗАГЛУШКА: скопируйте этот блок и заполните данными -->
+    <div class="case-card case-placeholder">
+      <div class="case-placeholder-inner">
+        <div class="case-placeholder-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>
+        </div>
+        <div class="case-placeholder-text">Кейс компании появится здесь</div>
+        <div class="case-placeholder-sub">Добавьте блок &lt;div class="case-card"&gt; по шаблону ниже</div>
+      </div>
+    </div>
+
+    <!-- ШАБЛОН РЕАЛЬНОЙ КАРТОЧКИ (раскомментируйте и заполните):
+
+    <div class="case-card">
+      <div class="case-header">
+        <div class="case-company">ООО «Название компании»</div>
+        <div class="case-industry">Торговля · УТ 11</div>
+      </div>
+      <blockquote class="case-quote">
+        «Цитата руководителя о том, что изменилось после внедрения SPRUT.»
+      </blockquote>
+      <div class="case-author">
+        <div class="case-author-name">Имя Фамилия</div>
+        <div class="case-author-role">Генеральный директор</div>
+      </div>
+      <div class="case-results">
+        <div class="case-result">
+          <div class="case-result-num">3×</div>
+          <div class="case-result-label">быстрее отчёты</div>
+        </div>
+        <div class="case-result">
+          <div class="case-result-num">-40%</div>
+          <div class="case-result-label">нагрузка на IT</div>
+        </div>
+        <div class="case-result">
+          <div class="case-result-num">1 день</div>
+          <div class="case-result-label">запуск</div>
+        </div>
+      </div>
+    </div>
+
+    -->
+
+  </div>
+</section>
+
+<!-- TECH -->
+<section class="tech-section" id="tech">
+  <div class="tech-grid-overlay"></div>
+  <div class="tech-inner">
+    <div class="section-header" style="margin-bottom:0">
+      <span class="section-num">05 — Технология</span>
+      <h2 class="section-title" style="color:var(--cream)">Что внутри<br><em>SPRUT</em></h2>
+    </div>
+    <button class="tech-toggle" id="techToggle" onclick="toggleTech()">
+      <span id="techToggleLabel">Показать техническое описание</span>
+      <span class="tech-toggle-arrow" id="techToggleArrow">↓</span>
+    </button>
+    <div class="tech-cards" id="techCards" style="display:none;margin-top:1px">
+      <div class="tech-card">
+        <div class="tech-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <div class="tech-card-title">NL2SQL — запросы на живом языке</div>
+        <p class="tech-card-desc">Переводит русский текст в запрос к любой конфигурации 1С. Агент сам изучает структуру вашей базы при подключении — никакой ручной настройки и интеграций.</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg></div>
+        <div class="tech-card-title">ReAct-агент с 9 инструментами</div>
+        <p class="tech-card-desc">Цикл Think → Act → Observe выполняет многошаговые задачи и самостоятельно исправляет ошибки. Создаёт документы по команде — вы проверяете черновик и подтверждаете.</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div class="tech-card-title">Данные только ваши</div>
+        <p class="tech-card-desc">Работает под правами вашего аккаунта 1С — не видит больше, чем вы. Данные не передаются третьим лицам. On-premise через Docker: 100% локально на ваших серверах.</p>
+      </div>
+      <div class="tech-card">
+        <div class="tech-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <div class="tech-card-title">Гибкие варианты ИИ-мощностей</div>
+        <p class="tech-card-desc">Облако SPRUT для быстрого старта, GigaChat и YandexGPT как российские модели, или собственная инфраструктура — выбираете сами в зависимости от требований безопасности.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section" id="pricing">
+  <div class="section-header">
+    <span class="section-num">06 — Тарифы</span>
+    <h2 class="section-title">Тарифы для<br>каждой <em>команды</em></h2>
+  </div>
+  <div class="pricing-grid">
+    <div class="price-card reveal">
+      <div class="price-name">Старт</div>
+      <div class="price-amount">15 000 ₽</div>
+      <div class="price-period">в месяц</div>
+      <div class="price-limit">До 3 аккаунтов</div>
+      <ul class="price-features">
+        <li>Техническая поддержка</li>
+        <li>Все базовые конфигурации</li>
+        <li>Запросы к данным</li>
+      </ul>
+      <a href="#demo" class="btn-secondary">Начать →</a>
+    </div>
+    <div class="price-card featured reveal reveal-delay-1">
+      <div class="price-badge">Популярный</div>
+      <div class="price-name">Команда</div>
+      <div class="price-amount">30 000 ₽</div>
+      <div class="price-period">в месяц</div>
+      <div class="price-limit">До 15 аккаунтов</div>
+      <ul class="price-features">
+        <li>Приоритетная поддержка</li>
+        <li>Расширенная аналитика</li>
+        <li>Создание документов</li>
+      </ul>
+      <a href="#demo" class="btn-primary">Начать →</a>
+    </div>
+    <div class="price-card reveal reveal-delay-2">
+      <div class="price-name">Бизнес</div>
+      <div class="price-amount">45 000 ₽</div>
+      <div class="price-period">в месяц</div>
+      <div class="price-limit">До 40 аккаунтов</div>
+      <ul class="price-features">
+        <li>Настройка под вас</li>
+        <li>Кастомные скрипты</li>
+        <li>Доработка под задачи</li>
+      </ul>
+      <a href="#demo" class="btn-secondary">Начать →</a>
+    </div>
+    <div class="price-card reveal reveal-delay-3">
+      <div class="price-name">Корпорация</div>
+      <div class="price-amount">По запросу</div>
+      <div class="price-period">&nbsp;</div>
+      <div class="price-limit">Безлимит аккаунтов</div>
+      <ul class="price-features">
+        <li>On-premise (Docker)</li>
+        <li>Открытые LLM-модели</li>
+        <li>SLA и выделенная поддержка</li>
+      </ul>
+      <a href="#demo" class="btn-secondary">Обсудить →</a>
+    </div>
+  </div>
+  <p class="pricing-disclaimer">
+    Указанные цены являются базовыми и носят информационный характер. Итоговая стоимость и условия определяются
+    в <a href="terms.html">договоре-оферте</a>, акцептуемом при оформлении подписки. НДС не предъявляется —
+    ИП применяет УСН. Оплата производится на основании выставленного счёта.
+  </p>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq">
+  <div class="section-header">
+    <span class="section-num">07 — FAQ</span>
+    <h2 class="section-title">Частые<br><em>вопросы</em></h2>
+  </div>
+  <div class="faq-list">
+    <div class="faq-item">
+      <div class="faq-q"><span class="faq-q-text">Нужно ли менять конфигурацию 1С?</span><span class="faq-toggle">+</span></div>
+      <div class="faq-a"><p>Нет. SPRUT подключается через стандартный интерфейс 1С (COM-соединение) и не требует изменений в вашей базе. Стандартный запуск — один рабочий день.</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q"><span class="faq-q-text">Безопасно ли это? Данные не утекут?</span><span class="faq-toggle">+</span></div>
+      <div class="faq-a"><p>SPRUT работает под вашей учётной записью 1С — те же права и ограничения, что в обычном режиме. Данные обрабатываются локально и не хранятся на внешних серверах. При необходимости — полный on-premise.</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q"><span class="faq-q-text">Что если ИИ сделает ошибку и испортит данные?</span><span class="faq-toggle">+</span></div>
+      <div class="faq-a"><p>Перед любой записью SPRUT показывает превью — вы видите что именно будет создано или изменено, и подтверждаете. Если что-то пошло не так — нажмите «Редактировать», и документ будет исправлен мгновенно.</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q"><span class="faq-q-text">Какие конфигурации 1С поддерживаются?</span><span class="faq-toggle">+</span></div>
+      <div class="faq-a"><p>Любые: Бухгалтерия, УТ, ERP, УНФ и нестандартные — агент автоматически изучает структуру вашей базы при подключении без ручной настройки.</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q"><span class="faq-q-text">Нужна ли отдельная лицензия 1С?</span><span class="faq-toggle">+</span></div>
+      <div class="faq-a"><p>Нет. SPRUT использует вашу существующую лицензию 1С и работает под вашим аккаунтом. Дополнительных лицензий не требуется.</p></div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q"><span class="faq-q-text">Как быстро можно начать работу?</span><span class="faq-toggle">+</span></div>
+      <div class="faq-a"><p>Стандартный запуск — один рабочий день. Нужен доступ к базе 1С и установка приложения. Наша команда помогает на каждом шаге подключения. Первая неделя — бесплатно.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO FORM -->
+<section class="form-section" id="demo">
+  <div class="tech-grid-overlay"></div>
+  <div class="form-inner">
+    <div class="form-left reveal">
+      <div class="section-header" style="margin-bottom:0">
+        <span class="section-num" style="color:var(--orange-light)">08 — Демо</span>
+        <h2 class="section-title" style="color:var(--cream)">Посмотрите<br><em>как это работает</em></h2>
+      </div>
+      <p class="form-desc">Оставьте контакты — пришлём видео с реальной демонстрацией SPRUT: как агент получает данные из 1С, создаёт документы и отвечает на запросы на живом примере.</p>
+      <div class="form-guarantee">
+        <div class="form-guarantee-item">Видео с реальной базой 1С</div>
+        <div class="form-guarantee-item">Примеры под вашу конфигурацию</div>
+        <div class="form-guarantee-item">Отправим в течение одного часа</div>
+      </div>
+    </div>
+    <div class="reveal reveal-delay-1">
+      <form class="contact-form" id="contactForm">
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">Имя</label>
+            <input class="form-input" type="text" name="name" placeholder="Александр" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Телефон</label>
+            <input class="form-input" type="tel" name="phone" placeholder="+7 (___) ___-__-__" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">Компания</label>
+            <input class="form-input" type="text" name="company" placeholder="ООО Ромашка" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Конфигурация 1С</label>
+            <input class="form-input" type="text" name="config" placeholder="Бухгалтерия / УТ / Другое">
+          </div>
+        </div>
+        <div class="form-consent-row">
+          <label class="form-consent">
+            <input type="checkbox" name="consent" required>
+            <span>Я ознакомился(-ась) с <a href="privacy.html" target="_blank">Политикой конфиденциальности</a> и даю согласие ИП [Фамилия И.О.] на обработку моих персональных данных в целях получения информации о продукте SPRUT</span>
+          </label>
+        </div>
+        <button type="submit" class="form-submit">
+          <span>Получить видео-демо</span>
+          <span class="form-submit-arrow">→</span>
+        </button>
+      </form>
+      <div class="form-thanks" id="formThanks">
+        <div class="form-thanks-icon">✓</div>
+        <div class="form-thanks-title">Заявка принята</div>
+        <p class="form-thanks-sub">Пришлём видео-демо в течение часа на указанный контакт</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTS -->
+<section class="section contacts-section" id="contacts">
+  <div class="section-header">
+    <span class="section-num">09 — Контакты</span>
+    <h2 class="section-title">Свяжитесь<br>с <em>нами</em></h2>
+  </div>
+  <div class="contacts-grid">
+
+    <!-- Форма-демо -->
+    <div class="contact-channel">
+      <div class="contact-channel-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 4v5"/></svg>
+      </div>
+      <div class="contact-channel-title">Демо-звонок</div>
+      <p class="contact-channel-desc">Заполните форму — перезвоним в течение часа, покажем систему на вашей базе 1С. 20 минут, без обязательств.</p>
+      <a href="#demo" class="btn-primary" style="margin-top:auto">Записаться на демо →</a>
+    </div>
+
+    <!-- Telegram — заглушка -->
+    <div class="contact-channel">
+      <div class="contact-channel-icon contact-tg">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+      </div>
+      <div class="contact-channel-title">Telegram</div>
+      <p class="contact-channel-desc">Напишите напрямую — ответим быстро. Удобно для коротких вопросов, уточнений по тарифам и первого знакомства с продуктом.</p>
+      <!-- Замените href на ссылку вашего Telegram: https://t.me/ваш_ник -->
+      <a href="https://t.me/ЗАМЕНИТЬ" class="btn-secondary contact-btn-tg" target="_blank" style="margin-top:auto">Написать в Telegram →</a>
+    </div>
+
+    <!-- WhatsApp — заглушка -->
+    <div class="contact-channel">
+      <div class="contact-channel-icon contact-wa">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      </div>
+      <div class="contact-channel-title">WhatsApp</div>
+      <p class="contact-channel-desc">Предпочитаете WhatsApp? Напишите — расскажем о продукте, поможем выбрать тариф и ответим на технические вопросы.</p>
+      <!-- Замените номер на ваш: https://wa.me/7XXXXXXXXXX -->
+      <a href="https://wa.me/7ЗАМЕНИТЬ" class="btn-secondary contact-btn-wa" target="_blank" style="margin-top:auto">Написать в WhatsApp →</a>
+    </div>
+
+  </div>
+
+  <!-- Доп. контактные данные -->
+  <div class="contacts-meta">
+    <div class="contacts-meta-item">
+      <span class="contacts-meta-label">Email</span>
+      <!-- Замените на ваш email -->
+      <a href="mailto:hello@sprut.ai" class="contacts-meta-value">hello@sprut.ai</a>
+    </div>
+    <div class="contacts-meta-item">
+      <span class="contacts-meta-label">Телефон</span>
+      <!-- Замените на ваш номер -->
+      <a href="tel:+70000000000" class="contacts-meta-value">+7 (000) 000-00-00</a>
+    </div>
+    <div class="contacts-meta-item">
+      <span class="contacts-meta-label">Время ответа</span>
+      <span class="contacts-meta-value">В течение 1 часа · Пн–Пт 9:00–19:00 МСК</span>
+    </div>
+  </div>
+
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <span class="footer-logo">SPRUT</span>
+    <ul class="footer-links">
+      <li><a href="#how">Возможности</a></li>
+      <li><a href="#pricing">Тарифы</a></li>
+      <li><a href="privacy.html">Политика конфиденциальности</a></li>
+      <li><a href="terms.html">Оферта</a></li>
+      <li><a href="#contacts">Контакты</a></li>
+    </ul>
+    <span class="footer-copy">© 2026 SPRUT — ваш цифровой осьминог в мире 1С</span>
+  </div>
+  <div class="footer-legal">
+    ИП [Фамилия Имя Отчество] &nbsp;·&nbsp; ОГРНИП 000000000000000 &nbsp;·&nbsp; ИНН 000000000000 &nbsp;·&nbsp; г. [Город]<br>
+    <a href="mailto:legal@sprut.ai">legal@sprut.ai</a> &nbsp;·&nbsp; <a href="tel:+70000000000">+7 (000) 000-00-00</a>
+    &nbsp;·&nbsp; Персональные данные обрабатываются в соответствии с ФЗ № 152-ФЗ
+  </div>
+</footer>
+
+<!-- COOKIE BANNER -->
+<div class="cookie-banner" id="cookieBanner">
+  <div class="cookie-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10"/>
+      <circle cx="8.5" cy="9" r="1.5" fill="currentColor" stroke="none"/>
+      <circle cx="15" cy="8" r="1" fill="currentColor" stroke="none"/>
+      <circle cx="9" cy="14.5" r="1" fill="currentColor" stroke="none"/>
+      <circle cx="14" cy="14" r="1.5" fill="currentColor" stroke="none"/>
+      <path d="M17 2v5h5" stroke-linecap="round"/>
+      <path d="M22 2l-5 5" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="cookie-text">
+    <div class="cookie-title">Файлы cookie</div>
+    <div class="cookie-desc">
+      Мы используем cookies для аналитики (Яндекс.Метрика) и корректной работы сайта.
+      Данные хранятся на серверах в РФ. Подробнее — <a href="privacy.html">Политика конфиденциальности</a>.
+    </div>
+  </div>
+  <div class="cookie-actions">
+    <button class="cookie-btn-decline" onclick="sprutDeclineCookies()">Отклонить</button>
+    <button class="cookie-btn-accept" onclick="sprutAcceptCookies()">Принять</button>
+  </div>
+</div>
+
+<script>
+var demoScripts = [
+  {
+    q: "Покажи продажи за вчера по менеджерам",
+    thinking: "Запрашиваю реализации за вчера...",
+    a: "<table style='width:100%;border-collapse:collapse;font-size:12px'><tr style='border-bottom:1px solid rgba(232,114,12,0.3)'><th style='text-align:left;padding:4px 6px;color:#5C3D1A'>Менеджер</th><th style='text-align:right;padding:4px 6px;color:#5C3D1A'>Сумма</th><th style='text-align:right;padding:4px 6px;color:#5C3D1A'>Заказов</th></tr><tr><td style='padding:4px 6px'>Иванов А.</td><td style='text-align:right;padding:4px 6px'>284 000 ₽</td><td style='text-align:right;padding:4px 6px'>12</td></tr><tr><td style='padding:4px 6px'>Петрова К.</td><td style='text-align:right;padding:4px 6px'>196 500 ₽</td><td style='text-align:right;padding:4px 6px'>8</td></tr><tr><td style='padding:4px 6px'>Сидоров М.</td><td style='text-align:right;padding:4px 6px'>142 000 ₽</td><td style='text-align:right;padding:4px 6px'>6</td></tr></table>"
+  },
+  {
+    q: "Какие товары заканчиваются на складе?",
+    thinking: "Проверяю остатки ниже нормы...",
+    a: "<table style='width:100%;border-collapse:collapse;font-size:12px'><tr style='border-bottom:1px solid rgba(232,114,12,0.3)'><th style='text-align:left;padding:4px 6px;color:#5C3D1A'>Товар</th><th style='text-align:right;padding:4px 6px;color:#5C3D1A'>Остаток</th><th style='text-align:right;padding:4px 6px;color:#5C3D1A'>Норма</th></tr><tr><td style='padding:4px 6px'>Стул офисный</td><td style='text-align:right;padding:4px 6px;color:#E8720C'>3 шт</td><td style='text-align:right;padding:4px 6px'>20</td></tr><tr><td style='padding:4px 6px'>Стол угловой</td><td style='text-align:right;padding:4px 6px;color:#E8720C'>1 шт</td><td style='text-align:right;padding:4px 6px'>10</td></tr><tr><td style='padding:4px 6px'>Тумба мобильная</td><td style='text-align:right;padding:4px 6px;color:#E8720C'>5 шт</td><td style='text-align:right;padding:4px 6px'>15</td></tr></table>"
+  },
+  {
+    q: "Создай счёт клиенту ООО Альфа на 85 000 ₽",
+    thinking: "Подготавливаю счёт для ООО Альфа...",
+    confirm: true,
+    preview: "<b>Счёт на оплату №3848</b><br>Покупатель: ООО «Альфа»<br>Сумма: 85 000 ₽<br>Статус: Черновик",
+    a: "Счёт №3848 создан и проведён в 1С. ✓"
+  },
+  {
+    q: "Дебиторка ООО Бета за квартал",
+    thinking: "Запрашиваю взаиморасчёты с ООО Бета...",
+    a: "<table style='width:100%;border-collapse:collapse;font-size:12px'><tr style='border-bottom:1px solid rgba(232,114,12,0.3)'><th style='text-align:left;padding:4px 6px;color:#5C3D1A'>Документ</th><th style='text-align:right;padding:4px 6px;color:#5C3D1A'>Сумма</th><th style='text-align:right;padding:4px 6px;color:#5C3D1A'>Дней</th></tr><tr><td style='padding:4px 6px'>Счёт №3812</td><td style='text-align:right;padding:4px 6px;color:#E8720C'>120 000 ₽</td><td style='text-align:right;padding:4px 6px;color:#E8720C'>45</td></tr><tr><td style='padding:4px 6px'>Счёт №3834</td><td style='text-align:right;padding:4px 6px'>55 000 ₽</td><td style='text-align:right;padding:4px 6px'>12</td></tr></table><br style='line-height:8px'><b>Итого: 175 000 ₽</b>"
+  }
+];
+
+var chatBusy = false;
+
+function scrollChat() {
+  var b = document.getElementById("chatBody");
+  if (b) b.scrollTop = b.scrollHeight;
+}
+
+function addMsg(type, html) {
+  var body = document.getElementById("chatBody");
+  var div = document.createElement("div");
+  div.className = "msg " + (type === "user" ? "msg-user" : "msg-ai");
+  var label = document.createElement("div");
+  label.className = "msg-label";
+  label.textContent = type === "user" ? "Вы" : "SPRUT";
+  var bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.innerHTML = html;
+  div.appendChild(label);
+  div.appendChild(bubble);
+  body.appendChild(div);
+  scrollChat();
+  return div;
+}
+
+function addTyping(hint) {
+  var body = document.getElementById("chatBody");
+  var div = document.createElement("div");
+  div.className = "msg msg-ai";
+  var label = document.createElement("div");
+  label.className = "msg-label";
+  label.textContent = "SPRUT";
+  var typing = document.createElement("div");
+  typing.className = "chat-typing";
+  typing.innerHTML = "<span></span><span></span><span></span>";
+  var hintEl = document.createElement("div");
+  hintEl.style.cssText = "font-size:10px;color:rgba(43,13,22,0.35);margin-top:4px;font-family:var(--font-mono)";
+  hintEl.textContent = hint;
+  div.appendChild(label);
+  div.appendChild(typing);
+  div.appendChild(hintEl);
+  body.appendChild(div);
+  scrollChat();
+  return div;
+}
+
+function sendDemo(idx) {
+  if (chatBusy) return;
+  chatBusy = true;
+  var s = demoScripts[idx];
+  var suggs = document.querySelectorAll(".chat-sugg");
+  suggs.forEach(function(b) { b.disabled = true; });
+
+  addMsg("user", s.q);
+
+  setTimeout(function() {
+    var typingEl = addTyping(s.thinking);
+
+    setTimeout(function() {
+      typingEl.remove();
+
+      if (s.confirm) {
+        var body = document.getElementById("chatBody");
+        var wrap = document.createElement("div");
+        wrap.className = "msg msg-ai";
+        var label = document.createElement("div");
+        label.className = "msg-label";
+        label.textContent = "SPRUT";
+        var box = document.createElement("div");
+        box.className = "msg-confirm";
+        box.innerHTML = "<div style='font-size:10px;font-family:var(--font-mono);color:var(--orange);margin-bottom:8px;letter-spacing:.1em'>ПРЕВЬЮ · ПРОВЕРЬТЕ ПЕРЕД ЗАПИСЬЮ</div>" + s.preview;
+        var btns = document.createElement("div");
+        btns.className = "msg-confirm-btns";
+        var yes = document.createElement("button");
+        yes.className = "msg-confirm-yes";
+        yes.textContent = "Подтвердить →";
+        var no = document.createElement("button");
+        no.className = "msg-confirm-no";
+        no.textContent = "Отмена";
+        yes.onclick = function() {
+          btns.remove();
+          box.style.opacity = "0.5";
+          setTimeout(function() { addMsg("ai", s.a); done(); }, 500);
+        };
+        no.onclick = function() {
+          wrap.remove();
+          addMsg("ai", "Хорошо, счёт не создан. Что-то изменить?");
+          done();
+        };
+        btns.appendChild(yes);
+        btns.appendChild(no);
+        box.appendChild(btns);
+        wrap.appendChild(label);
+        wrap.appendChild(box);
+        body.appendChild(wrap);
+        scrollChat();
+      } else {
+        addMsg("ai", s.a);
+        done();
+      }
+    }, 1400);
+  }, 300);
+
+  function done() {
+    chatBusy = false;
+    suggs.forEach(function(b) { b.disabled = false; });
+  }
+}
+
+function toggleTech() {
+  var cards = document.getElementById("techCards");
+  var btn = document.getElementById("techToggle");
+  var label = document.getElementById("techToggleLabel");
+  var arrow = document.getElementById("techToggleArrow");
+  var isOpen = cards.style.display !== "none";
+  cards.style.display = isOpen ? "none" : "grid";
+  btn.classList.toggle("open", !isOpen);
+  label.textContent = isOpen ? "Показать техническое описание" : "Скрыть техническое описание";
+}
+
+document.querySelectorAll(".faq-q").forEach(function(q) {
+  q.addEventListener("click", function() {
+    var item = q.parentElement;
+    var isOpen = item.classList.contains("open");
+    document.querySelectorAll(".faq-item").forEach(function(i) { i.classList.remove("open"); });
+    if (!isOpen) item.classList.add("open");
+  });
+});
+
+var cf = document.getElementById("contactForm");
+if (cf) {
+  cf.addEventListener("submit", function(e) {
+    e.preventDefault();
+    cf.style.display = "none";
+    document.getElementById("formThanks").style.display = "block";
+  });
+}
+
+var navLinks = document.querySelectorAll(".nav-links a[href^=\"#\"]");
+var sectionIds = [];
+navLinks.forEach(function(a) {
+  var id = a.getAttribute("href").replace("#","");
+  var el = document.getElementById(id);
+  if (el) sectionIds.push({ id: id, el: el });
+});
+window.addEventListener("scroll", function() {
+  var current = "";
+  sectionIds.forEach(function(s) { if (window.scrollY >= s.el.offsetTop - 120) current = s.id; });
+  navLinks.forEach(function(a) { a.classList.toggle("active", a.getAttribute("href") === "#" + current); });
+}, { passive: true });
+
+function sprutAcceptCookies() {
+  localStorage.setItem("sprut_cookies","accepted");
+  var b = document.getElementById("cookieBanner");
+  if (b) b.classList.remove("visible");
+}
+function sprutDeclineCookies() {
+  localStorage.setItem("sprut_cookies","declined");
+  var b = document.getElementById("cookieBanner");
+  if (b) b.classList.remove("visible");
+}
+(function() {
+  if (!localStorage.getItem("sprut_cookies")) {
+    setTimeout(function() {
+      var b = document.getElementById("cookieBanner");
+      if (b) b.classList.add("visible");
+    }, 800);
+  }
+})();
+</script>
+</body>
+</html>
