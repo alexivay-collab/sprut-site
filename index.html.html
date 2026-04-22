@@ -20,23 +20,23 @@
   --orange: #E8720C;
   --orange-light: #F5A050;
   --orange-faint: rgba(232,114,12,0.08);
-  --ink: #1A0E00;
-  --ink-soft: #5C3D1A;
-  --ink-faint: rgba(26,14,0,0.35);
+  --ink: #2B0D16;
+  --ink-soft: #6B2D3A;
+  --ink-faint: rgba(43,13,22,0.35);
   --cell: 52px;
   --grid-line: rgba(232,114,12,0.22);
-  --fs-xs: 11px;
-  --fs-sm: 13px;
-  --fs-md: 15px;
+  --fs-xs: 12px;
+  --fs-sm: 14px;
+  --fs-md: 16px;
   --fs-lg: 20px;
-  --fs-stat: 36px;
+  --fs-stat: 28px;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 body { font-family: var(--font-sans); background-color: var(--cream); color: var(--ink); font-size: var(--fs-md); line-height: 1.6; overflow-x: hidden; }
 
-.grid-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: var(--cell) var(--cell); background-position: -0.5px -0.5px; }
+
 
 /* NAV */
 nav { position: sticky; top: 0; z-index: 100; background: var(--cream); border-bottom: 1px solid var(--orange); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 40px; height: var(--cell); }
@@ -70,7 +70,20 @@ nav { position: sticky; top: 0; z-index: 100; background: var(--cream); border-b
 .chat-bar-title { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.15em; color: var(--cream); text-transform: uppercase; }
 .chat-dots { display: flex; gap: 5px; margin-left: auto; }
 .chat-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.4); }
-.chat-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; min-height: 340px; }
+/* Chat demo */
+.chat-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; min-height: 320px; max-height: 320px; overflow-y: auto; }
+.chat-suggestions { padding: 12px 16px; border-top: 1px solid var(--orange); display: flex; flex-wrap: wrap; gap: 6px; background: var(--cream); }
+.chat-sugg { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; background: transparent; border: 1px solid var(--orange); color: var(--orange); padding: 5px 10px; cursor: pointer; transition: all 0.15s; }
+.chat-sugg:hover { background: var(--orange); color: var(--cream); }
+.chat-sugg:disabled { opacity: 0.4; cursor: default; }
+.chat-typing { display: flex; gap: 4px; align-items: center; padding: 10px 14px; border: 1px solid rgba(232,114,12,0.3); width: fit-content; }
+.chat-typing span { width: 5px; height: 5px; border-radius: 50%; background: var(--orange); display: inline-block; animation: blink 1.2s infinite; }
+.chat-typing span:nth-child(2) { animation-delay: 0.2s; }
+.chat-typing span:nth-child(3) { animation-delay: 0.4s; }
+.msg-confirm { background: rgba(232,114,12,0.08); border: 1px solid var(--orange); padding: 10px 14px; font-size: var(--fs-sm); color: var(--ink); }
+.msg-confirm-btns { display: flex; gap: 8px; margin-top: 8px; }
+.msg-confirm-yes { font-family: var(--font-mono); font-size: 10px; background: var(--orange); color: var(--cream); border: none; padding: 5px 12px; cursor: pointer; }
+.msg-confirm-no { font-family: var(--font-mono); font-size: 10px; background: transparent; color: var(--orange); border: 1px solid var(--orange); padding: 5px 12px; cursor: pointer; }
 .msg { display: flex; flex-direction: column; }
 .msg-user { align-items: flex-end; }
 .msg-user .bubble { background: var(--orange); color: var(--cream); font-size: var(--fs-sm); padding: 9px 14px; max-width: 80%; line-height: 1.5; }
@@ -130,7 +143,10 @@ nav { position: sticky; top: 0; z-index: 100; background: var(--cream); border-b
 .tech-card-icon svg { width: 18px; height: 18px; }
 .tech-card-title { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange); margin-bottom: 10px; }
 .tech-card-desc { font-size: var(--fs-md); color: rgba(253,246,236,0.65); line-height: 1.65; }
-.tech-arch { margin-top: var(--cell); border-top: 1px solid rgba(232,114,12,0.25); padding-top: 24px; display: flex; align-items: center; flex-wrap: wrap; }
+.tech-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 32px; padding: 14px 20px; background: transparent; border: 1px solid rgba(232,114,12,0.4); color: var(--orange-light); font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
+.tech-toggle:hover { background: rgba(232,114,12,0.08); border-color: var(--orange); color: var(--orange); }
+.tech-toggle-arrow { font-size: 16px; transition: transform 0.25s; }
+.tech-toggle.open .tech-toggle-arrow { transform: rotate(180deg); }
 .arch-step { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--orange-light); padding: 8px 16px; border: 1px solid rgba(232,114,12,0.3); }
 .arch-arrow { font-size: var(--fs-md); color: var(--orange); padding: 0 4px; }
 
@@ -262,7 +278,18 @@ footer { position: relative; z-index: 1; background: var(--cream); border-top: 1
 .case-placeholder-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 280px; border: 1px dashed rgba(232,114,12,0.35); color: var(--ink-faint); text-align: center; padding: 32px; }
 .case-placeholder-icon { color: rgba(232,114,12,0.3); }
 .case-placeholder-text { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase; color: rgba(232,114,12,0.4); }
-.case-placeholder-sub { font-size: var(--fs-xs); color: rgba(26,14,0,0.2); line-height: 1.5; }
+.case-placeholder-sub { font-size: var(--fs-xs); color: rgba(43,13,22,0.2); line-height: 1.5; }
+
+/* ABOUT */
+.about-grid { display: grid; grid-template-columns: 1fr 380px; gap: 60px; align-items: start; }
+.about-lead { font-family: var(--font-serif); font-size: var(--fs-lg); line-height: 1.6; color: var(--ink); margin-bottom: 24px; }
+.about-body { font-size: var(--fs-md); color: var(--ink-soft); line-height: 1.8; margin-bottom: 16px; }
+.about-body:last-child { margin-bottom: 0; }
+.about-aside { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--orange); }
+.about-fact { padding: 14px 18px; border-bottom: 1px solid rgba(232,114,12,0.2); }
+.about-fact:last-child { border-bottom: none; }
+.about-fact-label { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange); margin-bottom: 4px; }
+.about-fact-value { font-size: var(--fs-sm); color: var(--ink); line-height: 1.5; }
 
 /* CONTACTS */
 .contacts-section { background: var(--cream); }
@@ -282,6 +309,15 @@ footer { position: relative; z-index: 1; background: var(--cream); border-top: 1
 /* Active nav */
 .nav-links a.active { color: var(--orange); }
 
+.chat-suggestions { padding: 12px 16px; border-top: 1px solid var(--orange); display: flex; gap: 8px; flex-wrap: wrap; background: var(--cream); }
+.chat-sugg { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; color: var(--orange); background: transparent; border: 1px solid var(--orange); padding: 6px 12px; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+.chat-sugg:hover { background: var(--orange); color: var(--cream); }
+.chat-sugg:disabled { opacity: 0.4; cursor: default; }
+.typing-indicator { display: flex; gap: 4px; align-items: center; padding: 10px 14px; border: 1px solid var(--orange); width: fit-content; background: var(--cream); }
+.typing-indicator span { width: 5px; height: 5px; border-radius: 50%; background: var(--orange); display: inline-block; animation: blink 1.2s infinite; }
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
 /* RESPONSIVE */
 @media (max-width: 1024px) {
   .hero { grid-template-columns: 1fr; }
@@ -300,6 +336,7 @@ footer { position: relative; z-index: 1; background: var(--cream); border-top: 1
   .stat-item, .step, .persona { border-right: none; border-bottom: 1px solid rgba(232,114,12,0.3); }
   footer { padding: 20px; }
   .form-row { grid-template-columns: 1fr; }
+  .about-grid { grid-template-columns: 1fr; gap: 32px; }
   .cases-grid { grid-template-columns: 1fr; }
   .contacts-grid { grid-template-columns: 1fr; }
   .contacts-meta { flex-direction: column; }
@@ -311,7 +348,7 @@ footer { position: relative; z-index: 1; background: var(--cream); border-top: 1
 </head>
 <body>
 
-<div class="grid-bg"></div>
+
 
 <!-- NAV -->
 <nav>
@@ -336,7 +373,7 @@ footer { position: relative; z-index: 1; background: var(--cream); border-top: 1
     <li><a href="#contacts">Контакты</a></li>
   </ul>
   <div class="nav-cta">
-    <a href="#demo" class="btn-primary">Получить демо</a>
+    <a href="#demo" class="btn-primary">Получить видео-демо</a>
   </div>
 </nav>
 
@@ -344,10 +381,10 @@ footer { position: relative; z-index: 1; background: var(--cream); border-top: 1
 <section class="hero">
   <div class="hero-left">
     <div class="hero-eyebrow">Замените ручной ввод — живой диалог с базой</div>
-    <h1>1С отвечает<br>на вопросы.<br><em>Мгновенно.</em></h1>
-    <p class="hero-sub">Спросите на русском — SPRUT найдёт данные, создаст документ или сформирует отчёт. Без программистов, без ожидания, без лишних интерфейсов.</p>
+    <h1>1С отвечает<br>на вопросы.</h1>
+    <p class="hero-sub">Спросите на русском — SPRUT найдёт данные, создаст документ или сформирует отчёт. Без программистов, ожидания и лишних интерфейсов.</p>
     <div class="hero-actions">
-      <a href="#demo" class="btn-primary">Попробовать бесплатно</a>
+      <a href="#demo" class="btn-primary">Попробовать</a>
       <a href="#how" class="btn-secondary">Как это работает</a>
     </div>
 
@@ -358,33 +395,19 @@ footer { position: relative; z-index: 1; background: var(--cream); border-top: 1
         <div class="chat-dots">
           <div class="chat-dot"></div><div class="chat-dot"></div><div class="chat-dot"></div>
         </div>
-        <span class="chat-bar-title">SPRUT — чат с 1С</span>
+        <span class="chat-bar-title">SPRUT — Online · 1C Connected</span>
       </div>
-      <div class="chat-body">
-        <div class="msg msg-user reveal">
-          <div class="msg-label">Вы</div>
-          <div class="bubble">Покажи продажи за вчера по менеджерам</div>
-        </div>
-        <div class="msg msg-ai reveal reveal-delay-1">
+      <div class="chat-body" id="chatBody">
+        <div class="msg msg-ai">
           <div class="msg-label">SPRUT</div>
-          <div class="bubble">
-            Продажи за 30.03.2026:
-            <table class="data-table">
-              <tr><th>Менеджер</th><th>Сумма</th><th>Заказов</th></tr>
-              <tr><td>Иванов А.</td><td>284 000 ₽</td><td>12</td></tr>
-              <tr><td>Петрова К.</td><td>196 500 ₽</td><td>8</td></tr>
-              <tr><td>Сидоров М.</td><td>142 000 ₽</td><td>6</td></tr>
-            </table>
-          </div>
+          <div class="bubble">Готов к работе. Выберите запрос или напишите свой.</div>
         </div>
-        <div class="msg msg-user reveal reveal-delay-2">
-          <div class="msg-label">Вы</div>
-          <div class="bubble">Создай счёт клиенту ООО Альфа на 50 000 ₽</div>
-        </div>
-        <div class="msg msg-ai reveal reveal-delay-3">
-          <div class="msg-label">SPRUT</div>
-          <div class="bubble">Счёт №847 создан в 1С и готов к отправке.</div>
-        </div>
+      </div>
+      <div class="chat-suggestions" id="chatSuggestions">
+        <button class="chat-sugg" onclick="sendDemo(0)">Продажи за вчера</button>
+        <button class="chat-sugg" onclick="sendDemo(1)">Остатки по складу</button>
+        <button class="chat-sugg" onclick="sendDemo(2)">Создай счёт</button>
+        <button class="chat-sugg" onclick="sendDemo(3)">Дебиторка клиента</button>
       </div>
     </div>
   </div>
@@ -392,52 +415,87 @@ footer { position: relative; z-index: 1; background: var(--cream); border-top: 1
 
 
 
+<!-- ABOUT -->
+<section class="section" id="about" style="background:#FDF6EC">
+  <div class="section-header">
+    <span class="section-num">01 — О продукте</span>
+    <h2 class="section-title">SPRUT —<br><em>что это такое</em></h2>
+  </div>
+  <div class="about-grid">
+    <div class="about-main">
+      <p class="about-lead">SPRUT — десктопное приложение для работы с базами 1С на естественном языке. Вместо того чтобы открывать отчёты, настраивать фильтры и ждать специалиста — вы просто пишете вопрос в чат и получаете ответ.</p>
+      <p class="about-body">В основе продукта — ReAct-агент: система искусственного интеллекта, которая понимает запрос, самостоятельно изучает структуру вашей базы 1С, формирует запрос к данным и возвращает результат. Агент умеет не только читать данные, но и создавать документы — счета, заказы, акты — с обязательным превью перед записью.</p>
+      <p class="about-body">SPRUT работает с любой конфигурацией: Бухгалтерия, Управление торговлей, ERP, УНФ и нестандартные конфигурации. Не требует изменений в базе и запускается за один рабочий день.</p>
+      <p class="about-body">Данные не покидают вашу инфраструктуру. Приложение работает под правами вашего аккаунта 1С и поддерживает российские языковые модели GigaChat и YandexGPT.</p>
+    </div>
+    <div class="about-aside">
+      <div class="about-fact">
+        <div class="about-fact-label">Тип продукта</div>
+        <div class="about-fact-value">Десктопное приложение</div>
+      </div>
+      <div class="about-fact">
+        <div class="about-fact-label">Технология</div>
+        <div class="about-fact-value">ReAct-агент · NL2SQL · 9 инструментов</div>
+      </div>
+      <div class="about-fact">
+        <div class="about-fact-label">Языковые модели</div>
+        <div class="about-fact-value">GigaChat · YandexGPT · on-premise LLM</div>
+      </div>
+      <div class="about-fact">
+        <div class="about-fact-label">Конфигурации 1С</div>
+        <div class="about-fact-value">Бухгалтерия · УТ · ERP · УНФ · любые</div>
+      </div>
+      <div class="about-fact">
+        <div class="about-fact-label">Запуск</div>
+        <div class="about-fact-value">Один рабочий день · без изменений в базе</div>
+      </div>
+      <div class="about-fact">
+        <div class="about-fact-label">Данные</div>
+        <div class="about-fact-value">Остаются в вашей инфраструктуре</div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- HOW IT WORKS -->
 <section class="section" id="how">
   <div class="section-header">
-    <span class="section-num">01 — Принцип работы</span>
+    <span class="section-num">02 — Принцип работы</span>
     <h2 class="section-title">Никаких сложных<br>интерфейсов — просто <em>чат</em></h2>
   </div>
   <div class="steps-grid">
     <div class="step reveal">
       <div class="step-num">01</div>
-      <div class="step-title">Пишете задачу свободно</div>
-      <p class="step-desc">Как коллеге в мессенджере. «Покажи остатки по складу», «Создай счёт», «Отчёт по дебиторке за квартал» — любой формат, любая формулировка.</p>
+      <div class="step-title">Пишете задачу в чате</div>
+      <p class="step-desc">Например: «Покажи остатки по складу №407», «Создай счёт», «Отчёт по дебиторке за 2 квартал» — свободный формат и формулировка.</p>
     </div>
     <div class="step reveal reveal-delay-1">
       <div class="step-num">02</div>
-      <div class="step-title">SPRUT анализирует базу</div>
+      <div class="step-title">SPRUT анализирует базу 1С</div>
       <p class="step-desc">ИИ-агент сам изучает структуру вашей конфигурации, находит нужные данные и выполняет задачу — без ручной настройки и интеграций.</p>
     </div>
     <div class="step reveal reveal-delay-2">
       <div class="step-num">03</div>
       <div class="step-title">Результат и действие</div>
-      <p class="step-desc">Данные возвращаются мгновенно. Перед любой записью — превью того, что будет создано. Вы подтверждаете, SPRUT выполняет.</p>
+      <p class="step-desc">Данные возвращаются в чат. Перед любой записью — превью того, что будет создано. Вы подтверждаете, SPRUT выполняет.</p>
     </div>
   </div>
-  <div class="configs reveal">
-    <span class="config-label">Поддерживаемые конфигурации</span>
-    <span class="config-pill">Бухгалтерия</span>
-    <span class="config-pill">УТ</span>
-    <span class="config-pill">ERP</span>
-    <span class="config-pill">УНФ</span>
-    <span class="config-pill">Любые другие</span>
-  </div>
+
 </section>
 
 <!-- FOR WHOM -->
 <section class="section" id="for-whom" style="padding-top:0;padding-bottom:0;">
   <div style="padding: calc(var(--cell) * 1.5) 0 var(--cell);">
     <div class="section-header">
-      <span class="section-num">02 — Для кого</span>
-      <h2 class="section-title">Каждый в команде<br>получает своё</h2>
+      <span class="section-num">03 — Для кого</span>
+      <h2 class="section-title">Польза для<br>каждой <em>роли</em></h2>
     </div>
   </div>
   <div class="personas">
     <div class="persona reveal">
       <div class="persona-role">Руководитель</div>
-      <p class="persona-quote">«Узнать выручку за месяц, пока идёте на совещание»</p>
-      <p class="persona-detail">Сводные показатели, выручка, динамика — без звонков бухгалтеру и ожидания выгрузки.</p>
+      <p class="persona-quote">«Узнать выручку за месяц, перед совещанием»</p>
+      <p class="persona-detail">Сводные показатели, выручка, динамика — без звонков бухгалтеру и ожидания пока кто-то сделает выгрузку.</p>
     </div>
     <div class="persona reveal reveal-delay-1">
       <div class="persona-role">Отдел продаж</div>
@@ -446,7 +504,7 @@ footer { position: relative; z-index: 1; background: var(--cream); border-top: 1
     </div>
     <div class="persona reveal reveal-delay-2">
       <div class="persona-role">Бухгалтерия</div>
-      <p class="persona-quote">«Найти документ за 5 секунд вместо 5 минут»</p>
+      <p class="persona-quote">«Найти документ за 30 секунд вместо 5 минут»</p>
       <p class="persona-detail">Поиск по номеру, контрагенту или дате — без открытия отчётов и фильтров вручную.</p>
     </div>
     <div class="persona reveal reveal-delay-3">
@@ -460,7 +518,7 @@ footer { position: relative; z-index: 1; background: var(--cream); border-top: 1
 <!-- CASES -->
 <section class="section" id="cases">
   <div class="section-header">
-    <span class="section-num">03 — Кейсы</span>
+    <span class="section-num">04 — Кейсы</span>
     <h2 class="section-title">Как бизнес работает<br>со <em>SPRUT</em></h2>
   </div>
   <div class="cases-grid">
@@ -515,41 +573,44 @@ footer { position: relative; z-index: 1; background: var(--cream); border-top: 1
 <section class="tech-section" id="tech">
   <div class="tech-grid-overlay"></div>
   <div class="tech-inner">
-    <div class="section-header">
-      <span class="section-num">04 — Технология</span>
+    <div class="section-header" style="margin-bottom:0">
+      <span class="section-num">05 — Технология</span>
       <h2 class="section-title" style="color:var(--cream)">Что внутри<br><em>SPRUT</em></h2>
     </div>
-    <div class="tech-cards">
-      <div class="tech-card reveal">
+    <button class="tech-toggle" id="techToggle" onclick="toggleTech()">
+      <span id="techToggleLabel">Показать техническое описание</span>
+      <span class="tech-toggle-arrow" id="techToggleArrow">↓</span>
+    </button>
+    <div class="tech-cards" id="techCards" style="display:none;margin-top:1px">
+      <div class="tech-card">
         <div class="tech-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
         <div class="tech-card-title">NL2SQL — запросы на живом языке</div>
         <p class="tech-card-desc">Переводит русский текст в запрос к любой конфигурации 1С. Агент сам изучает структуру вашей базы при подключении — никакой ручной настройки и интеграций.</p>
       </div>
-      <div class="tech-card reveal reveal-delay-1">
+      <div class="tech-card">
         <div class="tech-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg></div>
         <div class="tech-card-title">ReAct-агент с 9 инструментами</div>
         <p class="tech-card-desc">Цикл Think → Act → Observe выполняет многошаговые задачи и самостоятельно исправляет ошибки. Создаёт документы по команде — вы проверяете черновик и подтверждаете.</p>
       </div>
-      <div class="tech-card reveal reveal-delay-2">
+      <div class="tech-card">
         <div class="tech-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
         <div class="tech-card-title">Данные только ваши</div>
         <p class="tech-card-desc">Работает под правами вашего аккаунта 1С — не видит больше, чем вы. Данные не передаются третьим лицам. On-premise через Docker: 100% локально на ваших серверах.</p>
       </div>
-      <div class="tech-card reveal reveal-delay-3">
+      <div class="tech-card">
         <div class="tech-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
         <div class="tech-card-title">Гибкие варианты ИИ-мощностей</div>
         <p class="tech-card-desc">Облако SPRUT для быстрого старта, GigaChat и YandexGPT как российские модели, или собственная инфраструктура — выбираете сами в зависимости от требований безопасности.</p>
       </div>
     </div>
-
   </div>
 </section>
 
 <!-- PRICING -->
 <section class="section" id="pricing">
   <div class="section-header">
-    <span class="section-num">05 — Тарифы</span>
-    <h2 class="section-title">Прозрачные цены<br>без <em>сюрпризов</em></h2>
+    <span class="section-num">06 — Тарифы</span>
+    <h2 class="section-title">Тарифы для<br>каждой <em>команды</em></h2>
   </div>
   <div class="pricing-grid">
     <div class="price-card reveal">
@@ -612,7 +673,7 @@ footer { position: relative; z-index: 1; background: var(--cream); border-top: 1
 <!-- FAQ -->
 <section class="section" id="faq">
   <div class="section-header">
-    <span class="section-num">06 — FAQ</span>
+    <span class="section-num">07 — FAQ</span>
     <h2 class="section-title">Частые<br><em>вопросы</em></h2>
   </div>
   <div class="faq-list">
@@ -649,14 +710,14 @@ footer { position: relative; z-index: 1; background: var(--cream); border-top: 1
   <div class="form-inner">
     <div class="form-left reveal">
       <div class="section-header" style="margin-bottom:0">
-        <span class="section-num" style="color:var(--orange-light)">07 — Демо</span>
-        <h2 class="section-title" style="color:var(--cream)">Первая неделя<br><em>бесплатно</em></h2>
+        <span class="section-num" style="color:var(--orange-light)">08 — Демо</span>
+        <h2 class="section-title" style="color:var(--cream)">Посмотрите<br><em>как это работает</em></h2>
       </div>
-      <p class="form-desc">Подключите SPRUT к вашей базе 1С и убедитесь сами — без обязательств и давления. Покажем как это работает на вашей конфигурации.</p>
+      <p class="form-desc">Оставьте контакты — пришлём видео с реальной демонстрацией SPRUT: как агент получает данные из 1С, создаёт документы и отвечает на запросы на живом примере.</p>
       <div class="form-guarantee">
-        <div class="form-guarantee-item">7 дней бесплатного доступа</div>
-        <div class="form-guarantee-item">Запуск за один рабочий день</div>
-        <div class="form-guarantee-item">Ответим в течение одного часа</div>
+        <div class="form-guarantee-item">Видео с реальной базой 1С</div>
+        <div class="form-guarantee-item">Примеры под вашу конфигурацию</div>
+        <div class="form-guarantee-item">Отправим в течение одного часа</div>
       </div>
     </div>
     <div class="reveal reveal-delay-1">
@@ -688,14 +749,14 @@ footer { position: relative; z-index: 1; background: var(--cream); border-top: 1
           </label>
         </div>
         <button type="submit" class="form-submit">
-          <span>Начать бесплатно</span>
+          <span>Получить видео-демо</span>
           <span class="form-submit-arrow">→</span>
         </button>
       </form>
       <div class="form-thanks" id="formThanks">
         <div class="form-thanks-icon">✓</div>
         <div class="form-thanks-title">Заявка принята</div>
-        <p class="form-thanks-sub">Свяжемся с вами в течение часа для согласования времени демо</p>
+        <p class="form-thanks-sub">Пришлём видео-демо в течение часа на указанный контакт</p>
       </div>
     </div>
   </div>
@@ -704,7 +765,7 @@ footer { position: relative; z-index: 1; background: var(--cream); border-top: 1
 <!-- CONTACTS -->
 <section class="section contacts-section" id="contacts">
   <div class="section-header">
-    <span class="section-num">08 — Контакты</span>
+    <span class="section-num">09 — Контакты</span>
     <h2 class="section-title">Свяжитесь<br>с <em>нами</em></h2>
   </div>
   <div class="contacts-grid">
@@ -810,52 +871,196 @@ footer { position: relative; z-index: 1; background: var(--cream); border-top: 1
 </div>
 
 <script>
-document.querySelectorAll('.faq-q').forEach(function(q) {
-  q.addEventListener('click', function() {
+var demoScripts = [
+  {
+    q: "Покажи продажи за вчера по менеджерам",
+    thinking: "Запрашиваю реализации за вчера...",
+    a: "<table style='width:100%;border-collapse:collapse;font-size:12px'><tr style='border-bottom:1px solid rgba(232,114,12,0.3)'><th style='text-align:left;padding:4px 6px;color:#5C3D1A'>Менеджер</th><th style='text-align:right;padding:4px 6px;color:#5C3D1A'>Сумма</th><th style='text-align:right;padding:4px 6px;color:#5C3D1A'>Заказов</th></tr><tr><td style='padding:4px 6px'>Иванов А.</td><td style='text-align:right;padding:4px 6px'>284 000 ₽</td><td style='text-align:right;padding:4px 6px'>12</td></tr><tr><td style='padding:4px 6px'>Петрова К.</td><td style='text-align:right;padding:4px 6px'>196 500 ₽</td><td style='text-align:right;padding:4px 6px'>8</td></tr><tr><td style='padding:4px 6px'>Сидоров М.</td><td style='text-align:right;padding:4px 6px'>142 000 ₽</td><td style='text-align:right;padding:4px 6px'>6</td></tr></table>"
+  },
+  {
+    q: "Какие товары заканчиваются на складе?",
+    thinking: "Проверяю остатки ниже нормы...",
+    a: "<table style='width:100%;border-collapse:collapse;font-size:12px'><tr style='border-bottom:1px solid rgba(232,114,12,0.3)'><th style='text-align:left;padding:4px 6px;color:#5C3D1A'>Товар</th><th style='text-align:right;padding:4px 6px;color:#5C3D1A'>Остаток</th><th style='text-align:right;padding:4px 6px;color:#5C3D1A'>Норма</th></tr><tr><td style='padding:4px 6px'>Стул офисный</td><td style='text-align:right;padding:4px 6px;color:#E8720C'>3 шт</td><td style='text-align:right;padding:4px 6px'>20</td></tr><tr><td style='padding:4px 6px'>Стол угловой</td><td style='text-align:right;padding:4px 6px;color:#E8720C'>1 шт</td><td style='text-align:right;padding:4px 6px'>10</td></tr><tr><td style='padding:4px 6px'>Тумба мобильная</td><td style='text-align:right;padding:4px 6px;color:#E8720C'>5 шт</td><td style='text-align:right;padding:4px 6px'>15</td></tr></table>"
+  },
+  {
+    q: "Создай счёт клиенту ООО Альфа на 85 000 ₽",
+    thinking: "Подготавливаю счёт для ООО Альфа...",
+    confirm: true,
+    preview: "<b>Счёт на оплату №3848</b><br>Покупатель: ООО «Альфа»<br>Сумма: 85 000 ₽<br>Статус: Черновик",
+    a: "Счёт №3848 создан и проведён в 1С. ✓"
+  },
+  {
+    q: "Дебиторка ООО Бета за квартал",
+    thinking: "Запрашиваю взаиморасчёты с ООО Бета...",
+    a: "<table style='width:100%;border-collapse:collapse;font-size:12px'><tr style='border-bottom:1px solid rgba(232,114,12,0.3)'><th style='text-align:left;padding:4px 6px;color:#5C3D1A'>Документ</th><th style='text-align:right;padding:4px 6px;color:#5C3D1A'>Сумма</th><th style='text-align:right;padding:4px 6px;color:#5C3D1A'>Дней</th></tr><tr><td style='padding:4px 6px'>Счёт №3812</td><td style='text-align:right;padding:4px 6px;color:#E8720C'>120 000 ₽</td><td style='text-align:right;padding:4px 6px;color:#E8720C'>45</td></tr><tr><td style='padding:4px 6px'>Счёт №3834</td><td style='text-align:right;padding:4px 6px'>55 000 ₽</td><td style='text-align:right;padding:4px 6px'>12</td></tr></table><br style='line-height:8px'><b>Итого: 175 000 ₽</b>"
+  }
+];
+
+var chatBusy = false;
+
+function scrollChat() {
+  var b = document.getElementById("chatBody");
+  if (b) b.scrollTop = b.scrollHeight;
+}
+
+function addMsg(type, html) {
+  var body = document.getElementById("chatBody");
+  var div = document.createElement("div");
+  div.className = "msg " + (type === "user" ? "msg-user" : "msg-ai");
+  var label = document.createElement("div");
+  label.className = "msg-label";
+  label.textContent = type === "user" ? "Вы" : "SPRUT";
+  var bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.innerHTML = html;
+  div.appendChild(label);
+  div.appendChild(bubble);
+  body.appendChild(div);
+  scrollChat();
+  return div;
+}
+
+function addTyping(hint) {
+  var body = document.getElementById("chatBody");
+  var div = document.createElement("div");
+  div.className = "msg msg-ai";
+  var label = document.createElement("div");
+  label.className = "msg-label";
+  label.textContent = "SPRUT";
+  var typing = document.createElement("div");
+  typing.className = "chat-typing";
+  typing.innerHTML = "<span></span><span></span><span></span>";
+  var hintEl = document.createElement("div");
+  hintEl.style.cssText = "font-size:10px;color:rgba(43,13,22,0.35);margin-top:4px;font-family:var(--font-mono)";
+  hintEl.textContent = hint;
+  div.appendChild(label);
+  div.appendChild(typing);
+  div.appendChild(hintEl);
+  body.appendChild(div);
+  scrollChat();
+  return div;
+}
+
+function sendDemo(idx) {
+  if (chatBusy) return;
+  chatBusy = true;
+  var s = demoScripts[idx];
+  var suggs = document.querySelectorAll(".chat-sugg");
+  suggs.forEach(function(b) { b.disabled = true; });
+
+  addMsg("user", s.q);
+
+  setTimeout(function() {
+    var typingEl = addTyping(s.thinking);
+
+    setTimeout(function() {
+      typingEl.remove();
+
+      if (s.confirm) {
+        var body = document.getElementById("chatBody");
+        var wrap = document.createElement("div");
+        wrap.className = "msg msg-ai";
+        var label = document.createElement("div");
+        label.className = "msg-label";
+        label.textContent = "SPRUT";
+        var box = document.createElement("div");
+        box.className = "msg-confirm";
+        box.innerHTML = "<div style='font-size:10px;font-family:var(--font-mono);color:var(--orange);margin-bottom:8px;letter-spacing:.1em'>ПРЕВЬЮ · ПРОВЕРЬТЕ ПЕРЕД ЗАПИСЬЮ</div>" + s.preview;
+        var btns = document.createElement("div");
+        btns.className = "msg-confirm-btns";
+        var yes = document.createElement("button");
+        yes.className = "msg-confirm-yes";
+        yes.textContent = "Подтвердить →";
+        var no = document.createElement("button");
+        no.className = "msg-confirm-no";
+        no.textContent = "Отмена";
+        yes.onclick = function() {
+          btns.remove();
+          box.style.opacity = "0.5";
+          setTimeout(function() { addMsg("ai", s.a); done(); }, 500);
+        };
+        no.onclick = function() {
+          wrap.remove();
+          addMsg("ai", "Хорошо, счёт не создан. Что-то изменить?");
+          done();
+        };
+        btns.appendChild(yes);
+        btns.appendChild(no);
+        box.appendChild(btns);
+        wrap.appendChild(label);
+        wrap.appendChild(box);
+        body.appendChild(wrap);
+        scrollChat();
+      } else {
+        addMsg("ai", s.a);
+        done();
+      }
+    }, 1400);
+  }, 300);
+
+  function done() {
+    chatBusy = false;
+    suggs.forEach(function(b) { b.disabled = false; });
+  }
+}
+
+function toggleTech() {
+  var cards = document.getElementById("techCards");
+  var btn = document.getElementById("techToggle");
+  var label = document.getElementById("techToggleLabel");
+  var arrow = document.getElementById("techToggleArrow");
+  var isOpen = cards.style.display !== "none";
+  cards.style.display = isOpen ? "none" : "grid";
+  btn.classList.toggle("open", !isOpen);
+  label.textContent = isOpen ? "Показать техническое описание" : "Скрыть техническое описание";
+}
+
+document.querySelectorAll(".faq-q").forEach(function(q) {
+  q.addEventListener("click", function() {
     var item = q.parentElement;
-    var isOpen = item.classList.contains('open');
-    document.querySelectorAll('.faq-item').forEach(function(i) { i.classList.remove('open'); });
-    if (!isOpen) item.classList.add('open');
+    var isOpen = item.classList.contains("open");
+    document.querySelectorAll(".faq-item").forEach(function(i) { i.classList.remove("open"); });
+    if (!isOpen) item.classList.add("open");
   });
 });
 
-var contactForm = document.getElementById('contactForm');
-if (contactForm) {
-  contactForm.addEventListener('submit', function(e) {
+var cf = document.getElementById("contactForm");
+if (cf) {
+  cf.addEventListener("submit", function(e) {
     e.preventDefault();
-    contactForm.style.display = 'none';
-    document.getElementById('formThanks').style.display = 'block';
+    cf.style.display = "none";
+    document.getElementById("formThanks").style.display = "block";
   });
 }
 
-var navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+var navLinks = document.querySelectorAll(".nav-links a[href^=\"#\"]");
 var sectionIds = [];
 navLinks.forEach(function(a) {
-  var id = a.getAttribute('href').replace('#','');
+  var id = a.getAttribute("href").replace("#","");
   var el = document.getElementById(id);
-  if (el) sectionIds.push({ id: id, el: el, a: a });
+  if (el) sectionIds.push({ id: id, el: el });
 });
-window.addEventListener('scroll', function() {
-  var current = '';
+window.addEventListener("scroll", function() {
+  var current = "";
   sectionIds.forEach(function(s) { if (window.scrollY >= s.el.offsetTop - 120) current = s.id; });
-  navLinks.forEach(function(a) { a.classList.toggle('active', a.getAttribute('href') === '#' + current); });
+  navLinks.forEach(function(a) { a.classList.toggle("active", a.getAttribute("href") === "#" + current); });
 }, { passive: true });
 
 function sprutAcceptCookies() {
-  localStorage.setItem('sprut_cookies', 'accepted');
-  var b = document.getElementById('cookieBanner');
-  if (b) b.classList.remove('visible');
+  localStorage.setItem("sprut_cookies","accepted");
+  var b = document.getElementById("cookieBanner");
+  if (b) b.classList.remove("visible");
 }
 function sprutDeclineCookies() {
-  localStorage.setItem('sprut_cookies', 'declined');
-  var b = document.getElementById('cookieBanner');
-  if (b) b.classList.remove('visible');
+  localStorage.setItem("sprut_cookies","declined");
+  var b = document.getElementById("cookieBanner");
+  if (b) b.classList.remove("visible");
 }
 (function() {
-  if (!localStorage.getItem('sprut_cookies')) {
+  if (!localStorage.getItem("sprut_cookies")) {
     setTimeout(function() {
-      var b = document.getElementById('cookieBanner');
-      if (b) b.classList.add('visible');
+      var b = document.getElementById("cookieBanner");
+      if (b) b.classList.add("visible");
     }, 800);
   }
 })();
